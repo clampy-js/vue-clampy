@@ -1,8 +1,8 @@
-import * as clampy_ from '@clampy-js/clampy/dist/clampy.umd.js';
+import * as clampy_ from '@clampy-js/clampy';
 // import * as elementResizeDetectorMaker_ from 'element-resize-detector';
 
 // https://github.com/rollup/rollup/issues/670#issuecomment-284621537
-const clampy = clampy_.default || clampy_;
+const clampy = clampy_;
 // const elementResizeDetectorMaker = (elementResizeDetectorMaker_).default || elementResizeDetectorMaker_;
 
 // const resizeDetector = elementResizeDetectorMaker({ strategy: 'scroll' });
@@ -101,6 +101,8 @@ function clampElement(el, clamp) {
 }
 
 export default {
+  clampy,
+
   inserted(el, binding, vnode) {
     clampValue = binding.value;
     setup(el, clampValue);

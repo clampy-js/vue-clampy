@@ -1,27 +1,22 @@
 {
   "name": "@clampy-js/vue-clampy",
-  "description": "Vue.js (2+) directive that clamps the content of an element by adding an ellipsis to it if the content inside is too long.",
+  "description": "Vue 2 directive that clamps the content of an element by adding an ellipsis to it if the content inside is too long.",
   "version": "0.0.0-development",
+  "packageManager": "pnpm@10.8.1",
   "author": "Alexandre Moore <alexandre.moore@gmail.com>",
   "bugs": {
     "url": "https://github.com/clampy-js/vue-clampy/issues"
   },
   "dependencies": {
-    "vue": "^2.0.0",
-    "@clampy-js/clampy": "^1.0.9"
+    "@clampy-js/clampy": "1.0.11"
   },
   "devDependencies": {
-    "babel-plugin-transform-object-assign": "^6.22.0",
-    "babel-preset-es2015-rollup": "^3.0.0",
-    "lint-staged": "^3.3.1",
-    "pre-commit": "^1.2.2",
-    "prettier": "^0.19.0",
-    "rollup": "^0.41.6",
-    "rollup-plugin-babel": "^2.7.1",
-    "rollup-plugin-commonjs": "^8.0.2",
-    "rollup-plugin-node-resolve": "^2.0.0",
-    "semantic-release": "^15.5.0",
-    "travis-deploy-once": "^5.0.0"
+    "@vue/test-utils": "1.3.6",
+    "jsdom": "31.3.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "vue": "2.7.16",
+    "vue-template-compiler": "2.7.16"
   },
   "peerDependencies": {
     "vue": "^2.0.0"
@@ -46,10 +41,11 @@
     "url": "https://github.com/clampy-js/vue-clampy"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "rollup -c",
-    "semantic-release": "semantic-release",
-    "travis-deploy-once": "travis-deploy-once"
+    "build": "vite build",
+    "dev": "vite --config vite.demo.config.mjs --host",
+    "test": "vitest run",
+    "test:archive": "pnpm build && node scripts/archive-smoke.mjs",
+    "check": "pnpm test && pnpm test:archive"
   },
   "publishConfig": {
     "access": "public"

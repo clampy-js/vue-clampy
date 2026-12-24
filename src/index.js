@@ -7,11 +7,13 @@ const install = function(Vue, options) {
   Vue.prototype.$clampy = VueClampy.clampy;
 };
 
+VueClampy.install = install;
+VueClampy.setDefaults = setDefaults;
+VueClampy.clampy = VueClampy.clampy.clamp;
+
 if (typeof window !== 'undefined' && window.Vue) {
   window.VueClampy = VueClampy;
   window.VueClampy.setDefaults = setDefaults;
-  Vue.use(install);
+  window.Vue.use(install);
 }
-
-VueClampy.install = install;
 export default VueClampy;

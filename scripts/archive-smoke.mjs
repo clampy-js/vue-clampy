@@ -1,0 +1,42 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+
+const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const npmCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+const npmCommand = [process.execPath, npmCli];
+const runNpm = (args, options) => execFileSync(npmCommand[0], [...npmCommand.slice(1), ...args], options);
+const packResult = runNpm(['pack', '--json', '--ignore-scripts'], {
+  cwd: projectDir,
+  encoding: 'utf8'
+});
+const tarball = join(projectDir, JSON.parse(packResult)[0].filename);
+const smokeDir = mkdtempSync(join(tmpdir(), 'vue-clampy-smoke-'));
+
+try {
+  runNpm(['init', '--yes'], { cwd: smokeDir, stdio: 'ignore' });
+  runNpm(['install', '--ignore-scripts', '--no-package-lock', tarball], {
+    cwd: smokeDir,
+    stdio: 'inherit'
+  });
+
+  const smokeFile = join(smokeDir, 'api-smoke.cjs');
+  writeFileSync(smokeFile, `
+    const plugin = require('@clampy-js/vue-clampy');
+    if (!plugin || typeof plugin.install !== 'function' || typeof plugin.clampy !== 'function') {
+      throw new Error('plugin install/clamp API missing');
+    }
+    if (typeof plugin.inserted !== 'function' || typeof plugin.unbind !== 'function') {
+      throw new Error('directive lifecycle API missing');
+    }
+    console.log('archive API smoke passed');
+  `);
+  execFileSync(process.execPath, [smokeFile], { cwd: smokeDir, stdio: 'inherit' });
+  const packageJson = JSON.parse(readFileSync(join(smokeDir, 'node_modules/@clampy-js/vue-clampy/package.json')));
+  if (packageJson.main !== 'vue-clampy.js') throw new Error('published main path changed');
+} finally {
+  rmSync(tarball, { force: true });
+  rmSync(smokeDir, { force: true, recursive: true });
+}
