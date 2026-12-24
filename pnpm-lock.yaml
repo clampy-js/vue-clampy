@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@clampy-js/clampy':
-        specifier: 1.0.11
-        version: 1.0.11
+        specifier: 2.0.0
+        version: 2.0.0
     devDependencies:
       '@vue/test-utils':
         specifier: 1.3.6
@@ -50,8 +50,8 @@ packages:
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
 
-  '@clampy-js/clampy@1.0.11':
-    resolution: {integrity: sha512-Xzuvm8dwoB4ZbYc354MhdU0eg3feV83Le6veCQZDxQ3mnw/zrvNmiU8JfiOOWeMUzsrSowrjRwJuEB5YQsFYyw==}
+  '@clampy-js/clampy@2.0.0':
+    resolution: {integrity: sha512-UffgT0U8Wfbd0GflX6u3xLiw9tkk/8SWJFT6T77bMtm9lhNQmAfUh+aF66PgVIX/TSBJzKJtEOvmNYTT34Nvxg==}
     engines: {node: '>=18.0.0'}
 
   '@exodus/bytes@1.16.0':
@@ -808,7 +808,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
 
-  '@clampy-js/clampy@1.0.11': {}
+  '@clampy-js/clampy@2.0.0': {}
 
   '@exodus/bytes@1.16.0': {}
 

@@ -8,7 +8,7 @@
     "url": "https://github.com/clampy-js/vue-clampy/issues"
   },
   "dependencies": {
-    "@clampy-js/clampy": "1.0.11"
+    "@clampy-js/clampy": "2.0.0"
   },
   "devDependencies": {
     "@vue/test-utils": "1.3.6",

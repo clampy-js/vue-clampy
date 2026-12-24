@@ -6,8 +6,6 @@ const clampy = clampy_;
 // const elementResizeDetectorMaker = (elementResizeDetectorMaker_).default || elementResizeDetectorMaker_;
 
 // const resizeDetector = elementResizeDetectorMaker({ strategy: 'scroll' });
-var clampValue;
-
 var _extends = Object.assign ||
   function(target) {
     for (var i = 1; i < arguments.length; i++) {
@@ -86,11 +84,13 @@ function clampElement(el, clamp) {
     el.innerHTML = el.clampInitialContent;
   }
 
-  defaults = _extends({}, defaults, { clamp: clamp ? clamp : 'auto' });
+  const options = _extends({}, defaults,
+    clamp && typeof clamp === 'object' ? clamp : { clamp: clamp || 'auto' });
+  const { onDidClamp, ...clampOptions } = options;
 
   // Set the opacity to 0 to avoid content to flick when clamping.
   el.style.opacity = '0';
-  const result = clampy.clamp(el, defaults);
+  const result = clampy.clamp(el, clampOptions);
 
   // Set the opacity back to 1 now that the content is clamped.
   el.style.opacity = '1';
@@ -98,19 +98,20 @@ function clampElement(el, clamp) {
   if (scrollNode) {
     el.appendChild(scrollNode);
   }
+  if (clampOptions.reportDidClamp === true && typeof onDidClamp === 'function') {
+    onDidClamp(result.didClamp);
+  }
 }
 
 export default {
   clampy,
 
-  inserted(el, binding, vnode) {
-    clampValue = binding.value;
-    setup(el, clampValue);
+  inserted(el, binding) {
+    setup(el, binding.value);
   },
 
-  update(el, binding, vnode) {
-    clampValue = binding.value;
-    setup(el, clampValue);
+  update(el, binding) {
+    setup(el, binding.value);
   },
 
   unbind(el, binding, vnode) {

@@ -45,6 +45,17 @@ export default {
 ```
 
 #### Options
+
+The directive accepts an options object as well as a line count or CSS size:
+
+```html
+<p v-clampy="{ clamp: 3, search: 'binary', reportDidClamp: true, onDidClamp: setDidClamp }">
+  Long text to clamp here
+</p>
+```
+
+Use `search: 'binary'` for plain text whose height cannot increase as it gets shorter. The default is linear search. Set `reportDidClamp: true` to call `onDidClamp` with a boolean after each clamp, including on resize. You can use either option independently.
+
 You can also override default options globally:
 
 ```typescript
