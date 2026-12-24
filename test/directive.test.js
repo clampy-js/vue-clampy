@@ -61,4 +61,27 @@ describe('v-clampy', () => {
     wrapper.destroy();
     expect(wrapper.element.__VueClampy).toBeUndefined();
   });
+
+  it('reports truncation only for opted-in bindings', () => {
+    const values = [];
+    const wrapper = mount({
+      template: '<div><p v-clampy="binary">one two three four five six seven</p><p v-clampy="report">short</p><p v-clampy="silent">one two three four five six seven</p></div>',
+      data() {
+        const onDidClamp = (value) => values.push(value);
+        return {
+          binary: { clamp: 1, search: 'binary', reportDidClamp: true, onDidClamp },
+          report: { clamp: 1, reportDidClamp: true, onDidClamp },
+          silent: { clamp: 1, onDidClamp }
+        };
+      }
+    });
+
+    try {
+      expect(values).toEqual([true, false]);
+      expect(wrapper.findAll('p').at(0).text()).toMatch(/…$/);
+      expect(wrapper.findAll('p').at(1).text()).toBe('short');
+    } finally {
+      wrapper.destroy();
+    }
+  });
 });
