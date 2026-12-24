@@ -1,7 +1,7 @@
 {
   "name": "@clampy-js/vue-clampy",
   "description": "Vue 2 directive that clamps the content of an element by adding an ellipsis to it if the content inside is too long.",
-  "version": "0.0.0-development",
+  "version": "1.0.7",
   "packageManager": "pnpm@10.8.1",
   "author": "Alexandre Moore <alexandre.moore@gmail.com>",
   "bugs": {

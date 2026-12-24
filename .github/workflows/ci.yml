@@ -2,19 +2,46 @@ name: CI
 
 on:
   push:
+    branches: [master]
+    tags: ['v*']
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
-      - uses: pnpm/action-setup@v4.1.0
+      - uses: actions/checkout@v7
         with:
-          version: 10.8.1
-      - uses: actions/setup-node@v4.4.0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm build
+      - name: Pack and verify
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$GITHUB_REF_TYPE" == 'tag' && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Expected tag v$version, got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/npm-package"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/npm-package"
+          archive="$RUNNER_TEMP/npm-package/clampy-js-vue-clampy-$version.tgz"
+          node scripts/archive-smoke.mjs "$archive"
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag'
+        with:
+          name: npm-package
+          path: ${{ steps.archive.outputs.path }}
+          if-no-files-found: error

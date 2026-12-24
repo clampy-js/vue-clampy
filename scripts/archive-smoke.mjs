@@ -13,16 +13,20 @@ const npmCli = npmCliCandidates.find((candidate) => existsSync(candidate));
 const runNpm = (args, options) => {
   if (process.platform !== 'win32') return execFileSync('npm', args, options);
   if (npmCli) return execFileSync(process.execPath, [npmCli, ...args], options);
-  return execFileSync('npm.cmd', args, { ...options, shell: true });
+  throw new Error('npm CLI was not found next to Node.js');
 };
-const packResult = runNpm(['pack', '--json', '--ignore-scripts'], {
-  cwd: projectDir,
-  encoding: 'utf8'
-});
-const tarball = join(projectDir, JSON.parse(packResult)[0].filename);
 const smokeDir = mkdtempSync(join(tmpdir(), 'vue-clampy-smoke-'));
 
 try {
+  const archive = process.argv[2];
+  let tarball = archive && resolve(archive);
+  if (!tarball) {
+    const packed = runNpm(['pack', '--json', '--ignore-scripts', '--pack-destination', smokeDir], {
+      cwd: projectDir,
+      encoding: 'utf8'
+    });
+    tarball = join(smokeDir, JSON.parse(packed)[0].filename);
+  }
   runNpm(['init', '--yes'], { cwd: smokeDir, stdio: 'ignore' });
   runNpm(['install', '--ignore-scripts', '--no-package-lock', tarball], {
     cwd: smokeDir,
@@ -44,6 +48,5 @@ try {
   const packageJson = JSON.parse(readFileSync(join(smokeDir, 'node_modules/@clampy-js/vue-clampy/package.json')));
   if (packageJson.main !== 'vue-clampy.js') throw new Error('published main path changed');
 } finally {
-  rmSync(tarball, { force: true });
   rmSync(smokeDir, { force: true, recursive: true });
 }
