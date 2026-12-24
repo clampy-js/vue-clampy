@@ -31,11 +31,10 @@ The library build writes the published browser/CommonJS bundle to
 package `files` list. `pnpm test:archive` builds, packs, installs the archive
 in a temporary project, and checks its published entry point and directive API.
 
-The repository's published npm version is currently `1.0.6`, while this
-working tree intentionally remains `0.0.0-development`; do not infer a release
-version from this modernization. The release workflow is stage-only: it
-validates and uploads an npm pack artifact and does not publish.
+Set the version in `package.json`, merge the change, and push a tag that
+matches, such as `v1.0.7`. GitHub Actions uploads the tarball it verified as
+`npm-package`. Download it from that tag's CI run and stage it with
+`npm stage publish <tarball>` using an npm maintainer session. On npmjs.com,
+open **Account Settings → Staged Packages** and approve the release with 2FA.
 
-Before enabling any publish step, separately verify npm trusted publishing,
-the repository environment, and OIDC permissions. The core project's OIDC
-setup has not been verified here.
+GitHub Actions does not authenticate to npm for this package.
