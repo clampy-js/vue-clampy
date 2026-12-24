@@ -11,8 +11,9 @@ const npmCliCandidates = [
 ];
 const npmCli = npmCliCandidates.find((candidate) => existsSync(candidate));
 const runNpm = (args, options) => {
+  if (process.platform !== 'win32') return execFileSync('npm', args, options);
   if (npmCli) return execFileSync(process.execPath, [npmCli, ...args], options);
-  return execFileSync('npm', args, options);
+  return execFileSync('npm.cmd', args, { ...options, shell: true });
 };
 const packResult = runNpm(['pack', '--json', '--ignore-scripts'], {
   cwd: projectDir,
