@@ -1,13 +1,19 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const npmCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-const npmCommand = [process.execPath, npmCli];
-const runNpm = (args, options) => execFileSync(npmCommand[0], [...npmCommand.slice(1), ...args], options);
+const npmCliCandidates = [
+  join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+  join(dirname(process.execPath), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')
+];
+const npmCli = npmCliCandidates.find((candidate) => existsSync(candidate));
+const runNpm = (args, options) => {
+  if (npmCli) return execFileSync(process.execPath, [npmCli, ...args], options);
+  return execFileSync('npm', args, options);
+};
 const packResult = runNpm(['pack', '--json', '--ignore-scripts'], {
   cwd: projectDir,
   encoding: 'utf8'
